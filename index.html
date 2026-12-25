@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="A simple student expense tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Student Expense Tracker</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e35;--panel2:#1c2945;--text:#f0f3ff;--muted:#9da9c3;--purple:#a78bfa;--green:#4ade80;--red:#fb7185;--line:#293653}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:720px;margin:auto;padding:22px 17px 96px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-size:13px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.title{font-size:28px;font-weight:800;margin:5px 0}.sub{color:var(--muted);font-size:14px}.pill{border:1px solid var(--line);padding:8px 11px;border-radius:99px;color:var(--purple);font-size:12px}
+.card{background:linear-gradient(145deg,#1b2947,#141d33);border:1px solid #263553;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0002}.label{font-size:12px;color:var(--muted);letter-spacing:.08em}.big{font-size:32px;font-weight:800;margin:7px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.stat{background:#0e172b;border-radius:15px;padding:12px}.stat strong{display:block;font-size:18px;margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}.purple{color:var(--purple)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.btn{border:0;border-radius:15px;padding:14px 12px;font-weight:700;font-size:14px;background:#7558c9;color:white}.btn.secondary{background:#202d4b;color:var(--text);border:1px solid var(--line)}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 10px}.sectionhead h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
+.item{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.dot{width:40px;height:40px;border-radius:13px;background:#27365a;display:grid;place-items:center;font-size:19px}.iteminfo{flex:1;min-width:0}.iteminfo strong{display:block;overflow-wrap:anywhere}.amount{font-weight:750;white-space:nowrap}.delete{border:0;background:transparent;color:var(--red);font-size:12px;padding:7px}
+.progress{height:9px;background:#0b1427;border-radius:99px;overflow:hidden;margin:13px 0 6px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#4ade80);width:0}
+.catrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.catrow:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#10182b;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:4}nav button{flex:1;max-width:220px;background:transparent;border:0;color:var(--muted);padding:10px;border-radius:12px;font-weight:650}nav button.active{background:#263456;color:var(--text)}
+dialog{width:min(92vw,460px);border:1px solid var(--line);border-radius:22px;background:#151e35;color:var(--text);padding:20px}dialog::backdrop{background:#020617bb}dialog h2{margin:0 0 15px}input,select{width:100%;padding:13px;margin:7px 0 13px;background:#0c1528;border:1px solid #344362;border-radius:12px;color:var(--text);font:inherit}label{font-size:13px;color:var(--muted)}.formactions{display:flex;gap:9px}.formactions button{flex:1}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}.tiny{font-size:12px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div><div class="brand">STUDENT FINANCE</div><div class="title">Hey, student 👋</div><div class="sub">A little planning goes a long way.</div></div><div class="pill">₹ • Tracker</div></header>
+  <section id="home">
+    <div class="card">
+      <div class="label">MONTHLY BUDGET</div><div class="big" id="budgetValue">₹0.00</div>
+      <div class="stats"><div class="stat"><span class="label">TOTAL SPENT</span><strong id="spentValue">₹0.00</strong></div><div class="stat"><span class="label">REMAINING</span><strong id="leftValue">₹0.00</strong></div></div>
+      <div class="progress"><span id="progress"></span></div><div class="tiny" id="progressText">Set a budget to start tracking.</div>
+    </div>
+    <div class="actions"><button class="btn" id="addBtn">＋ Add expense</button><button class="btn secondary" id="budgetBtn">Set budget</button></div>
+    <div class="sectionhead"><h2>Recent expenses</h2><span class="muted" id="countText">0 records</span></div>
+    <div class="card" id="recentList"></div>
+    <p class="tiny">Tiny purchases add up. Your future self is watching. 👀</p>
+  </section>
+  <section id="expenses" hidden>
+    <div class="sectionhead"><h2>All expenses</h2><button class="btn" id="addBtn2">＋ Add</button></div>
+    <div class="card" id="allList"></div>
+  </section>
+  <section id="budget" hidden>
+    <div class="sectionhead"><h2>Budget check</h2></div>
+    <div class="card"><div class="label">YOUR REMAINING BUDGET</div><div class="big" id="remainingBig">₹0.00</div><div class="tiny" id="budgetMessage">Set a monthly budget to see your progress.</div></div>
+    <div class="sectionhead"><h2>Category breakdown</h2></div>
+    <div class="card" id="categoryList"></div>
+  </section>
+</main>
+<nav><button class="active" data-tab="home">⌂ Home</button><button data-tab="expenses">▤ Expenses</button><button data-tab="budget">◷ Budget</button></nav>
+<dialog id="expenseDialog">
+  <form method="dialog" id="expenseForm"><h2>Add expense</h2>
+    <label>Description</label><input id="description" maxlength="70" placeholder="e.g. Lunch or bus fare" required>
+    <label>Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required>
+    <label>Category</label><select id="category"><option>Food</option><option>Travel</option><option>Shopping</option><option>Education</option><option>Other</option></select>
+    <div class="formactions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn" id="saveExpense" value="save">Save expense</button></div>
+  </form>
+</dialog>
+<dialog id="budgetDialog">
+  <form method="dialog" id="budgetForm"><h2>Set monthly budget</h2><label>Budget amount (₹)</label><input id="budgetInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 5000" required><div class="formactions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn" id="saveBudget" value="save">Save budget</button></div></form>
+</dialog>
+<script>
+const KEY='student-expense-tracker-v1';
+const cats=['Food','Travel','Shopping','Education','Other'];
+const icons={Food:'🍱',Travel:'🚌',Shopping:'🛍️',Education:'📚',Other:'✨'};
+let data={budget:0,expenses:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');data.budget=Number(saved.budget)||0;data.expenses=Array.isArray(saved.expenses)?saved.expenses:[]}catch(e){}
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const total=()=>data.expenses.reduce((s,e)=>s+Number(e.amount),0);
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function itemHTML(e,idx){return `<div class="item"><div class="dot">${icons[e.category]||'✨'}</div><div class="iteminfo"><strong>${escapeHTML(e.description)}</strong><span class="muted">${escapeHTML(e.category)} · ${escapeHTML(e.date)}</span></div><span class="amount">${money(e.amount)}</span><button class="delete" data-delete="${idx}" aria-label="Delete expense">✕</button></div>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function listHTML(arr){return arr.length?arr.map(({e,i})=>itemHTML(e,i)).join(''):'<div class="empty">No expenses yet.<br>Add your first one — your wallet is waiting for its character development. 😄</div>'}
+function render(){
+ const spent=total(),left=data.budget-spent,percent=data.budget>0?Math.min(100,spent/data.budget*100):0;
+ $('budgetValue').textContent=money(data.budget);$('spentValue').textContent=money(spent);$('leftValue').textContent=money(left);
+ $('leftValue').className=left<0?'red':'green';$('progress').style.width=percent+'%';
+ $('progressText').textContent=data.budget?`${Math.round(percent)}% of budget used${left<0?' · Budget exceeded!':''}`:'Set a budget to start tracking.';
+ $('countText').textContent=`${data.expenses.length} record${data.expenses.length===1?'':'s'}`;
+ const indexed=data.expenses.map((e,i)=>({e,i}));
+ $('recentList').innerHTML=listHTML(indexed.slice(-5).reverse());$('allList').innerHTML=listHTML(indexed.slice().reverse());
+ $('remainingBig').textContent=money(left);$('remainingBig').className='big '+(left<0?'red':'green');
+ $('budgetMessage').textContent=data.budget?`${money(spent)} spent out of ${money(data.budget)}. ${left<0?'Time to review spending.':'Keep it up — you are tracking your money!'}`:'Set a monthly budget to see your progress.';
+ $('categoryList').innerHTML=cats.map(c=>{const n=data.expenses.filter(e=>e.category===c).reduce((s,e)=>s+Number(e.amount),0);return `<div class="catrow"><span>${icons[c]} ${c}</span><strong>${money(n)}</strong></div>`}).join('');
+}
+function showTab(tab){['home','expenses','budget'].forEach(t=>$(t).hidden=t!==tab);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+function openExpense(){$('expenseForm').reset();$('expenseDialog').showModal()}
+$('addBtn').onclick=openExpense;$('addBtn2').onclick=openExpense;$('budgetBtn').onclick=()=>$('budgetDialog').showModal();
+$('saveExpense').onclick=e=>{e.preventDefault();const description=$('description').value.trim(),amount=Number($('amount').value),category=$('category').value;if(!description||!Number.isFinite(amount)||amount<=0)return;data.expenses.push({description,amount,category,date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})});$('expenseDialog').close();persist()};
+$('saveBudget').onclick=e=>{e.preventDefault();const n=Number($('budgetInput').value);if(!Number.isFinite(n)||n<0)return;data.budget=n;$('budgetDialog').close();persist()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b){const i=Number(b.dataset.delete);if(confirm('Delete this expense?')){data.expenses.splice(i,1);persist()}}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
